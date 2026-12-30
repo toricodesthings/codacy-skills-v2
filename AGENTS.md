@@ -1,18 +1,19 @@
-# Codacy Skills
+# Codacy Skills — agent router
 
-You have access to Codacy skills. Read the relevant `SKILL.md` whenever the user's request matches a skill description below.
+One lean router skill (`skills/codacy/SKILL.md`) covering Codacy Cloud CLI, local Analysis CLI, PR review enrichment, local/cloud config tuning, and coverage setup.
 
-| Skill | When to use | Instructions |
-|-------|-------------|--------------|
-| `codacy-cloud-cli` | User mentions Codacy, asks about code quality metrics, issues, findings, pull request analysis, tools or patterns | [SKILL.md](skills/codacy-cloud-cli/SKILL.md) |
-| `codacy-code-review` | User asks to review a PR, check what a pull request introduced, verify coverage, or find new issues | [SKILL.md](skills/codacy-code-review/SKILL.md) |
-| `configure-codacy` | User wants to configure Codacy, reduce noise, fix false positives, or enable/disable tools | [SKILL.md](skills/configure-codacy/SKILL.md) |
-| `configure-codacy-cloud` | User wants to tune or configure Codacy directly on the cloud, or reduce noise on a repo already on Codacy with a finished analysis | [SKILL.md](skills/configure-codacy-cloud/SKILL.md) |
-| `setup-coverage` | User wants to set up coverage, add coverage reporting, or fix missing coverage uploads | [SKILL.md](skills/setup-coverage/SKILL.md) |
-| `codacy-analysis-cli` | User wants to run static analysis locally, scan files, or analyze staged changes without pushing to Codacy | [SKILL.md](skills/codacy-analysis-cli/SKILL.md) |
+## Structure
 
-## Requirements
+- `skills/codacy/SKILL.md`: router entry point (description <= 400 chars, triggers only when the user asks for Codacy).
+- `skills/codacy/playbooks/`: six task playbooks (`cloud-cli.md`, `analysis-cli.md`, `code-review.md`, `configure-local.md`, `configure-cloud.md`, `setup-coverage.md`), each kept compact and under Antigravity's 24 KB load limit.
+- `skills/codacy/references/`: shared glossary, CLI schemas, tool lists, tuning guidance, summary schemas, and coverage references. Every reference file is named in `skills/codacy/SKILL.md`.
+- `.agents/skills/codacy`: symlink to `../../skills/codacy` for Agent Skills / Codex discovery.
+- `plugin.json`, `.claude-plugin/`, `gemini-extension.json`: harness manifests.
 
-- Codacy CLI: `npm install -g @codacy/codacy-cloud-cli`
-- Codacy Analysis CLI: `npm install -g @codacy/analysis-cli`
-- `CODACY_API_TOKEN` environment variable, or run `codacy login`
+## Authoring rules
+
+- Keep `skills/codacy/SKILL.md` under 500 lines and focused on routing; put step-by-step workflows in `playbooks/` and schemas/tables in `references/`.
+- Open any support file over 100 lines with a `## Contents` list.
+- Name every new support file in `skills/codacy/SKILL.md`.
+- Keep the skill `description` scoped to explicit Codacy requests so it does not auto-trigger on generic linting, code review, or coverage tasks.
+- Avoid harness-specific tool names or slash syntax inside playbooks and references.

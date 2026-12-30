@@ -1,12 +1,12 @@
 {
   "name": "codacy-skills",
-  "description": "Codacy skills for Claude Code: query issues, enrich code reviews, and configure Codacy for your project.",
-  "version": "1.3.0",
+  "description": "Lean Codacy CLI router skill: cloud queries, local static analysis, PR review enrichment, config tuning, and coverage upload.",
+  "version": "2.0.0",
   "author": {
     "name": "Codacy"
   },
   "license": "MIT",
-  "homepage": "https://github.com/codacy/codacy-skills",
-  "repository": "https://github.com/codacy/codacy-skills",
+  "homepage": "https://github.com/toricodesthings/codacy-skills-v2",
+  "repository": "https://github.com/toricodesthings/codacy-skills-v2",
   "keywords": ["codacy", "code-quality", "code-review", "security"]
 }
