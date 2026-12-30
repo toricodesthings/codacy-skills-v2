@@ -57,7 +57,7 @@ Machine-readable summary schemas for `playbooks/configure-local.md` and `playboo
       "note": "Controlled by eslint.config.js, not Codacy managed patterns."
     }
   ],
-  "codacyYaml": null,
+  "codacyYaml": "---\nexclude_paths:\n  - \"dist/**\"\n",
   "importResults": null,
   "cloudVerification": null
 }
@@ -68,7 +68,7 @@ Machine-readable summary schemas for `playbooks/configure-local.md` and `playboo
 - **`toolChanges`**: Whole tools added (`"enabled"`) or removed (`"disabled"`). Do not repeat their individual patterns in `patternChanges`.
 - **`patternChanges`**: Surgical changes (`"enabled"`, `"disabled"`, `"updated"`) within tools that stay enabled. `delta` compares Step 0 baseline vs the Step 4 validation run. Omit patterns restored by lost-patterns recovery.
 - **`fileExclusions`**: Only newly added excludes; omit the key if none were added.
-- **`codacyYaml`**: Full string content of the updated `.codacy.yaml`, or `null` when the repo has none.
+- **`codacyYaml`**: Full string content of the created or updated `.codacy.yaml`.
 - **`importResults`**: `null` until Step 6 runs. Shape when populated:
   ```json
   {

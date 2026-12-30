@@ -99,9 +99,11 @@ Apply [`../references/tuning-guidance.md`](../references/tuning-guidance.md) (no
 
 1. Write `.codacy/configure-codacy-summary.json` using the Local schema in [`../references/tuning-summary-schemas.md`](../references/tuning-summary-schemas.md).
 2. Present before/after metrics table, tool changes, top pattern changes by `|delta|`, new security coverage, deduplication, key improvements, warnings, and any `useLocalConfigurationFile: true` tools (whose noise is controlled by the repo's own linter config).
-3. **New excludes on Cloud:**
-   - **No `.codacy.yaml` in the repo:** do not create one. The Step 6 import adds the excludes as Codacy ignore rules, and a `.codacy.yaml` would block that. Leave `codacyYaml` as `null`.
-   - **`.codacy.yaml` (or `.yml`) exists:** Cloud reads excludes only from it. Keep its content and merge in the new global `exclude_paths` and per-tool `engines.<name>.exclude_paths`. Reuse the engine names already in the file, otherwise the lowercase tool ID. Run `codacy-analysis validate-configuration` and fix every error. For an unknown-engine warning, recheck only names you added, because Cloud may accept names this CLI does not know. Save the content in `codacyYaml`, and tell the user to commit and push it to the default branch.
+3. **Write the excludes to `.codacy.yaml`** at the repo root, on every track. Cloud then reads excludes only from this file, so it must hold all of them:
+   - **No `.codacy.yaml` or `.codacy.yml` yet:** create `.codacy.yaml` from the tuned config: global `exclude` as `exclude_paths`, per-tool `exclude` as `engines.<name>.exclude_paths` with the lowercase tool ID as the name. On Track A, also carry over the repo's existing ignore rules (`codacy ignore-rules --sources user,autoconfig -o json`), because Cloud stops using them once the file exists.
+   - **The file exists:** keep its content and merge in the new global and per-tool excludes. Reuse the engine names already in the file.
+   - **Validate:** run `codacy-analysis validate-configuration` and fix every error. For an unknown-engine warning, recheck only names you added, because Cloud may accept names this CLI does not know.
+   - **Commit:** save the content in `codacyYaml`, then commit only this file. Ask before pushing, unless the user already asked for a push. It takes effect on Cloud once it is on the default branch, so get it there before Step 6; if it is not there yet, tell the user.
 
 ## Step 6–7: Optional Cloud import & clean-up
 
