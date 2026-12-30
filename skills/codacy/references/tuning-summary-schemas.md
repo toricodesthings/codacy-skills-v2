@@ -9,7 +9,7 @@ Machine-readable summary schemas for `playbooks/configure-local.md` and `playboo
 
 ## Local tuning summary (`.codacy/configure-codacy-summary.json`)
 
-`before` comes from Step 0 (Cloud config for Track A, local config for Track B, or `0` counts / `null` runtime for Track C). `after` comes from Step 4f. Runtime values are raw milliseconds (`durationMs`).
+`before` comes from Step 0 (Cloud config for Track A, local config for Track B, or `0` counts / `null` runtime for Track C). `after` comes from the Step 4 validation run. Runtime values are raw milliseconds (`durationMs`).
 
 ```json
 {
@@ -66,9 +66,9 @@ Machine-readable summary schemas for `playbooks/configure-local.md` and `playboo
 ### Local summary field rules
 
 - **`toolChanges`**: Whole tools added (`"enabled"`) or removed (`"disabled"`). Do not repeat their individual patterns in `patternChanges`.
-- **`patternChanges`**: Surgical changes (`"enabled"`, `"disabled"`, `"updated"`) within tools that stay enabled. `delta` compares Step 0 baseline vs Step 4f final. Omit Step 4e restored patterns.
+- **`patternChanges`**: Surgical changes (`"enabled"`, `"disabled"`, `"updated"`) within tools that stay enabled. `delta` compares Step 0 baseline vs the Step 4 validation run. Omit patterns restored by lost-patterns recovery.
 - **`fileExclusions`**: Only newly added excludes; omit the key if none were added.
-- **`codacyYaml`**: Full string content of generated `.codacy.yaml`, or `null`.
+- **`codacyYaml`**: Full string content of the updated `.codacy.yaml`, or `null` when the repo has none.
 - **`importResults`**: `null` until Step 6 runs. Shape when populated:
   ```json
   {
@@ -82,7 +82,7 @@ Machine-readable summary schemas for `playbooks/configure-local.md` and `playboo
     "forceUsed": false
   }
   ```
-- **`cloudVerification`**: `null` unless Step 6e runs. Shape when populated:
+- **`cloudVerification`**: `null` unless the post-import Cloud verification runs. Shape when populated:
   ```json
   {
     "reanalysisCompleted": true,
@@ -164,7 +164,9 @@ Machine-readable summary schemas for `playbooks/configure-local.md` and `playboo
 
 ### Cloud summary field rules
 
-- **`summary.languageCount` / `fileCount`**: Snapshots from `codacy repo -o json` (`.repository.repository.languages | length` and `.repository.fileCount`), not before/after pairs.
+One invalid item in `pathChanges` or `conflicts` drops its whole list, so check every item.
+
+- **`summary.languageCount` / `fileCount`**: Snapshots from `codacy repo -o json` (`.repository.repository.languages | length` and `.repository.fileCount`), not before/after pairs. `fileCount` is `null` when Codacy omits it.
 - **`toolName`**: Cloud name from `codacy tools` (may differ from Analysis CLI `toolId`, such as `Opengrep` vs `Semgrep`). Use `""` for all-tools path conflicts; never `null` or omitted.
 - **`pathChanges`**: Copied from `--ignore-rules-report` (`pathChanges`). Every item has string `reason` and array `tools` (`[]` for every tool). Do not emit `recommendedPathsToIgnore`.
 - **`conflicts`**: Every item has string `toolName` and non-empty string `reason`. Omit `patternId` for whole-tool and path conflicts. Allowed `conflict` values: `"EnforcedByCodingStandard"` (include `codingStandardName`), `"ConfigurationFile"`, `"LimitReached"`, `"AlreadyExists"`, `"InvalidPattern"`. Path conflicts include `paths`.

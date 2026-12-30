@@ -43,6 +43,8 @@ codacy tools -o json 2>/dev/null | jq '[.[] | select(.settings.isEnabled == true
 ```
 If it fails, set mode to local-only (**Track B** if `.codacy/codacy.config.json` exists, else **Track C**).
 
+Track A and Step 1–3 replace `.codacy/codacy.config.json`. If that file exists, first copy it to `.codacy/codacy.config.backup.json`, tell the user, and leave the copy in place at clean-up.
+
 Capture the true BEFORE reference for Step 5:
 
 - **Track A (on Cloud):**
@@ -52,10 +54,12 @@ Capture the true BEFORE reference for Step 5:
   cp .codacy/codacy.config.json .codacy/tmp/codacy-remote-config.json
   codacy-analysis analyze --install-dependencies --output-format json --output .codacy/tmp/codacy-remote-results.json
   codacy issues -O -o json 2>/dev/null > .codacy/tmp/codacy-cloud-overview.json
+  codacy issues -O 2>/dev/null > .codacy/tmp/codacy-cloud-overview.txt        # suggested actions, table output only
+  codacy issues --false-positives -n 1000 -o json 2>/dev/null > .codacy/tmp/codacy-cloud-false-positives.json
   ```
   Record BEFORE patterns (`jq '[.tools[].patterns | length] | add'`), tools (`jq '.tools | length'`), issues (`jq '.issues | length'`), and `metadata.durationMs`.
   Compare Cloud-enabled tools against `codacy-analysis info` to spot cloud-only tools (for example SonarSharp, ScalaMeta Pro); if any exist, fetch `codacy issues -o json 2>/dev/null > .codacy/tmp/codacy-remote-cloud-results.json`.
-  **Cloud noise pre-filter:** Inspect `.codacy/tmp/codacy-cloud-overview.json` (suggested actions, top-5% CodeStyle/Documentation/Comprehensibility counts, wrong-language prefixes, and `potentialFalsePositives / total > 30%`). Never pre-disable Security or Critical/High patterns. Split candidates into `cloudNoiseLocal` (remove right after Step 2) and `cloudNoiseCloudOnly` (disable in Step 6 if importing).
+  **Cloud noise pre-filter:** From these three files, pick patterns with a suggested action, top-5% CodeStyle/Documentation/Comprehensibility counts, a wrong-language prefix, or a false-positive share over 30% (see [`../references/tuning-guidance.md`](../references/tuning-guidance.md)). Never pre-disable Security or Critical/High patterns. Split candidates into `cloudNoiseLocal` (remove right after Step 2) and `cloudNoiseCloudOnly` (disable in Step 6 if importing).
 - **Track B (local config only):** Copy `.codacy/codacy.config.json` to `.codacy/tmp/codacy-previous-config.json`, run `codacy-analysis analyze --install-dependencies --output-format json --output .codacy/tmp/codacy-previous-results.json`, and record BEFORE counts and `durationMs`.
 - **Track C (no prior config):** Record BEFORE as `0` patterns, `0` tools, `0` issues, `null` runtime.
 
@@ -95,7 +99,9 @@ Apply [`../references/tuning-guidance.md`](../references/tuning-guidance.md) (no
 
 1. Write `.codacy/configure-codacy-summary.json` using the Local schema in [`../references/tuning-summary-schemas.md`](../references/tuning-summary-schemas.md).
 2. Present before/after metrics table, tool changes, top pattern changes by `|delta|`, new security coverage, deduplication, key improvements, warnings, and any `useLocalConfigurationFile: true` tools (whose noise is controlled by the repo's own linter config).
-3. **`.codacy.yaml` for Cloud excludes (only if new excludes were added):** Codacy Cloud does not import local excludes when `.codacy.yaml` is needed for custom paths; merge new global `exclude_paths` and per-engine `engines.<lowercaseToolId>.exclude_paths` into `.codacy.yaml` at the repo root, save its content in `codacyYaml`, and tell the user to commit and push it to the default branch.
+3. **New excludes on Cloud:**
+   - **No `.codacy.yaml` in the repo:** do not create one. The Step 6 import adds the excludes as Codacy ignore rules, and a `.codacy.yaml` would block that. Leave `codacyYaml` as `null`.
+   - **`.codacy.yaml` (or `.yml`) exists:** Cloud reads excludes only from it. Keep its content and merge in the new global `exclude_paths` and per-tool `engines.<name>.exclude_paths`. Reuse the engine names already in the file, otherwise the lowercase tool ID. Run `codacy-analysis validate-configuration` and fix every error. For an unknown-engine warning, recheck only names you added, because Cloud may accept names this CLI does not know. Save the content in `codacyYaml`, and tell the user to commit and push it to the default branch.
 
 ## Step 6–7: Optional Cloud import & clean-up
 
@@ -105,15 +111,16 @@ Skip Step 6 on Track B/C (note that the config is ready for local analysis). On 
 2. **Cloud-only tools:** Apply the same noise rules to `.codacy/tmp/codacy-remote-cloud-results.json` via `codacy pattern <tool> <id> --parameter k=v` or `--disable` (note 409 Coding Standard errors).
 3. **Import config:**
    ```bash
-   codacy tools --import .codacy/codacy.config.json -y
+   codacy tools --import .codacy/codacy.config.json -y --ignore-rules-report .codacy/tmp/import.json
    ```
+   Record the report's `conflicts` and `fixable` rows in `importResults.warnings`.
    On 409 Coding Standard conflicts: in force mode retry with `--force -y`; otherwise list the blocking standards and ask the user before retrying with `--force -y`.
 4. **Post-import Cloud verification:**
    ```bash
    codacy repository --reanalyze-and-wait -o json 2>/dev/null > .codacy/tmp/codacy-reanalysis-delta.json
    codacy issues -O -o json 2>/dev/null > .codacy/tmp/codacy-post-import-overview.json
    ```
-   Compare against pre-import overview; disable remaining non-Security, non-Critical/High noisy patterns and deferred `cloudNoiseCloudOnly` patterns via `codacy pattern <tool> <id> --disable`.
+   If the wait times out after 20 minutes, set `reanalysisCompleted: false`, add a warning, and skip the comparison. Otherwise compare against the pre-import overview; disable remaining non-Security, non-Critical/High noisy patterns and deferred `cloudNoiseCloudOnly` patterns via `codacy pattern <tool> <id> --disable`.
 5. Update `importResults` and `cloudVerification` in `.codacy/configure-codacy-summary.json` and report outcomes.
 6. **Clean-up:**
    ```bash

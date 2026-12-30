@@ -36,7 +36,7 @@ Key requirements for PR coverage:
 
 | Stack | Minimal setup / command | Report |
 | --- | --- | --- |
-| JS/TS (Vitest) | `vitest.config.ts`: `test.coverage.reporter: ['lcov']` | `coverage/lcov.info` |
+| JS/TS (Vitest) | Install `@vitest/coverage-v8`, set `test.coverage.reporter: ['lcov']`, run `vitest run --coverage` | `coverage/lcov.info` |
 | JS/TS (Jest) | `collectCoverage: true`, `coverageReporters: ["lcov"]` | `coverage/lcov.info` |
 | Python (pytest) | `pip install pytest-cov && pytest --cov --cov-report=xml:cobertura.xml` | `cobertura.xml` |
 | Java/Kotlin (Maven) | `org.jacoco:jacoco-maven-plugin` (`prepare-agent` + `report`) | `target/site/jacoco/jacoco.xml` |

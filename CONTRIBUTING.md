@@ -2,24 +2,23 @@
 
 Contributions are welcome! This project follows the [Codacy Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Adding or improving a skill
+## Making a change
 
 1. Fork the repository
-2. Create a branch: `git checkout -b my-skill-name`
+2. Create a branch: `git checkout -b my-change`
 3. Follow the [skill structure](#skill-structure) guidelines below
 4. Test your skill (see [Testing locally](#testing-locally))
 5. Open a pull request
 
 ## Skill structure
 
-Each skill lives in its own folder under `skills/`:
+The repo ships one router skill, `skills/codacy/`:
 
-```
-skills/skill-name/
-├── SKILL.md          # Required — instructions with YAML frontmatter
-├── references/       # Optional — detailed docs loaded on demand
-└── assets/           # Optional — templates or other static files
-```
+- `SKILL.md` routes each request to one playbook.
+- `playbooks/` holds one step-by-step workflow per file.
+- `references/` holds schemas, tables, and details loaded on demand.
+
+Add a workflow as a new playbook with a row in `SKILL.md`, not as a new skill.
 
 Rules:
 - Folder name and `name` field must be `kebab-case` (lowercase, hyphens, no spaces)
@@ -60,8 +59,6 @@ claude plugin uninstall codacy-skills@codacy
 - The workflow runs end-to-end at least once
 - Output is consistent across multiple runs
 
-## Updating existing skills
+## Updating the skill
 
-When the Codacy CLI adds new commands or changes behavior, update the affected skill(s) and bump the `version` in the frontmatter metadata.
-
-If you add a new skill, also add a row to `AGENTS.md` at the repo root so Codex and Copilot users see it.
+When the Codacy CLI adds new commands or changes behavior, update the affected playbook or reference, and bump `version` in `plugin.json`, `gemini-extension.json`, and both `.claude-plugin/` files.

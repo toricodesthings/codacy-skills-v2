@@ -26,7 +26,7 @@ See [`../references/glossary.md`](../references/glossary.md) for terms, [`cloud-
    # Branch before PR exists (compares against merge base)
    codacy-analysis analyze --diff --fail-if-missing --output-format json
    ```
-   If blocked (`errors[].kind == "UnavailableTools"`) or uninitialized, run `codacy-analysis init` (if needed), then `--install-dependencies` in a separate run, then re-run with `--fail-if-missing`. Confirm `toolResults` is non-empty before reporting zero issues (see [`../references/analysis-trustworthy-results.md`](../references/analysis-trustworthy-results.md)).
+   If blocked (`errors[].kind == "UnavailableTools"`) or uninitialized, run `codacy-analysis init` (if needed), then `codacy-analysis analyze --pr --install-dependencies --output-format json`, then the strict command again. The two flags can't be combined. Confirm `toolResults` is non-empty before reporting zero issues (see [`../references/analysis-trustworthy-results.md`](../references/analysis-trustworthy-results.md)).
 3. **Fetch Cloud PR data:**
    ```bash
    codacy pull-request <prNumber>           # quality gate, coverage/complexity/duplication deltas

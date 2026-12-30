@@ -34,11 +34,20 @@ All workflows route through [`skills/codacy/SKILL.md`](skills/codacy/SKILL.md):
 ### Antigravity
 
 ```sh
-git clone git@github.com:toricodesthings/codacy-skills-v2.git
+git clone https://github.com/toricodesthings/codacy-skills-v2.git
 agy plugin install ./codacy-skills-v2
 ```
 
 ### Claude Code
+
+The upstream plugin has the same marketplace and plugin names, so remove it first if you have it:
+
+```sh
+claude plugin uninstall codacy-skills@codacy
+claude plugin marketplace remove codacy
+```
+
+Then install this one:
 
 ```sh
 claude plugin marketplace add toricodesthings/codacy-skills-v2
@@ -48,7 +57,8 @@ claude plugin install codacy-skills@codacy
 ### OpenAI Codex
 
 ```sh
-git clone git@github.com:toricodesthings/codacy-skills-v2.git ~/.codacy-skills
+git clone https://github.com/toricodesthings/codacy-skills-v2.git ~/.codacy-skills
+mkdir -p ~/.agents/skills
 ln -s ~/.codacy-skills/.agents/skills/codacy ~/.agents/skills/codacy
 ```
 
@@ -57,6 +67,10 @@ ln -s ~/.codacy-skills/.agents/skills/codacy ~/.agents/skills/codacy
 ```sh
 gemini extensions install https://github.com/toricodesthings/codacy-skills-v2.git --consent
 ```
+
+## Local development
+
+Run `claude --plugin-dir .` from the repo to load your working copy, and `/reload-plugins` after an edit. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

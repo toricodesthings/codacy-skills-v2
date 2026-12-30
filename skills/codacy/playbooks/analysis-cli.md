@@ -38,10 +38,10 @@ codacy-analysis init --auto --dry-run                   # print JSON + suggested
 codacy-analysis init [path]                             # local-only detection
 ```
 
-- `init --auto` (no filter) skips low-value warnings/info and writes detected vendored, generated, minified, and fixture paths into `exclude` (and test paths into Lizard's `exclude`; pass `--no-auto-exclude` to disable). Any filter turns off the no-filter selection; prefix `All` includes non-default patterns.
+- `init --auto` (no filter) skips low-value warnings/info and writes detected vendored, generated, minified, and fixture paths into `exclude` (and test paths into Lizard's `exclude`; pass `--no-auto-exclude` to disable). Any filter turns off the no-filter selection. Severities combine with OR, categories combine with OR, and a pattern must match both groups. The `All` prefix includes non-default patterns.
 - If `.codacy.yaml` / `.codacy.yml` exists, its `exclude_paths` merge automatically.
-- **Update existing config:** `codacy-analysis update-config` re-runs the original init mode while preserving edits (`--reset` drops edits; exits `2` on malformed `.codacy.yaml`).
-- **Alternative config files:** Pass `--config-file <path>` to `init`, `analyze`, and `update-config` to compare configs side by side. Combine configs with `codacy-analysis config --merge|--intersect|--diff --source <a> --dest <b>` (see [`../references/analysis-other-commands.md`](../references/analysis-other-commands.md)).
+- **Update existing config:** `codacy-analysis update-config` re-runs the original init mode and keeps your edits. Three cases lose them: a config from `init --remote` is always re-synced from Cloud, `--reset` drops every edit, and without `codacy.config.baseline.json` disabled patterns can come back. It exits `2` on a malformed `.codacy.yaml`.
+- **Alternative config files:** Pass `--config-file <path>` to `init`, `analyze`, and `update-config` to compare configs side by side. Combine configs with `codacy-analysis config --merge|--intersect|--diff --source <a> --dest <b>`, which overwrites `--dest` (see [`../references/analysis-other-commands.md`](../references/analysis-other-commands.md)).
 - **Stack & tool discovery:** `codacy-analysis discover --output-format json --output /tmp/discover.json` lists languages, frameworks, tools, `suggestedExcludes`, and code metrics. `codacy-analysis info` lists locally supported tools.
 
 ### 2. Inspect tool readiness
@@ -80,7 +80,7 @@ codacy-analysis analyze --diff [base] --fail-if-missing --output-format json
 codacy-analysis analyze --pr --fail-if-missing --output-format json
 
 # Performance, fixes, and output files
-codacy-analysis analyze --parallel-tools 4 --tool-timeout 600000 --max-file-size 1MB --output-format json
+codacy-analysis analyze --parallel-tools 4 --tool-timeout 1800000 --max-file-size 1MB --output-format json
 codacy-analysis analyze --fix [--unsafe-fixes] --output-format json   # not with --staged or --inspect
 codacy-analysis analyze --output-format json --output results.json
 codacy-analysis analyze --output-format sarif --output results.sarif
@@ -124,6 +124,6 @@ Details, flags, and exit codes: [`../references/analysis-other-commands.md`](../
 | Clean result with empty `toolResults` | Check `.codacy/codacy.config.json` has enabled tools, or re-run `init` |
 | `Config already exists` on `init` | Use `update-config` or remove `.codacy/codacy.config.json` first |
 | `update-config` exits `2` | Run `codacy-analysis validate-configuration` and fix `.codacy.yaml` |
-| Tool timeout | Increase `--tool-timeout <ms>` (default `600000`) |
+| Tool timeout | Increase `--tool-timeout <ms>` (default in `codacy-analysis analyze --help`) |
 | Results differ from Cloud | Run `init --remote` to sync config; compare versions in `--inspect` |
 | Debug logs | `cat ~/.codacy/logs/*.log \| jq 'select(.level == "error")'` |

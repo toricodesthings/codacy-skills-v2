@@ -34,7 +34,7 @@ Work through patterns sorted by issue count (highest first):
 4. **Wrong stack:** Cross-reference `discover` output. Disable patterns targeting languages or frameworks absent from the repo (for example Python Semgrep rules in a JS-only repo, Apex rules from PMD7 in a Java-only repo).
 5. **Noise floor:** Apply the noise-floor cuts above.
 6. **Convention mismatch:** Disable style or naming patterns that flag what `> 80%` of the codebase does consistently.
-7. **False-positive prone:** Check Cloud overview false-positive ratio (`potentialFalsePositives / total > 30%`) and inspect real instances (`codacy issues -p <patternId> -o json`) before disabling.
+7. **False-positive prone:** The overview has no per-pattern false-positive count. Group `codacy issues --false-positives -n 1000 -o json` by `patternInfo.id` and divide by the pattern's `total` in the overview. Above 30%, inspect real instances (`codacy issues -p <patternId> -o json`) before disabling.
 8. **Parameter tuning over disabling:** Raise thresholds (Lizard complexity, line length) rather than disabling useful rules.
 9. **File exclusion over disabling:** When a valid rule fires only on generated, vendored, or fixture files, exclude those paths instead of disabling the rule.
 
@@ -65,5 +65,5 @@ Every security concern (hardcoded secrets, SQL injection, XSS, path traversal, o
 
 - **Semgrep (cloud name: `Opengrep`):** Ships rules for 30+ languages. Disabling rules for languages absent from `discover` (check pattern ID prefix such as `python.`, `java.`) is usually the largest noise cut.
 - **Lizard:** Has CCN, NLOC, and parameter-count rules at Critical, Medium, and Minor with `threshold` parameters. On mature codebases, raise Medium thresholds to match the codebase profile rather than disabling all complexity checks.
-- **ESLint9 / Stylelint:** If the repo has its own config file (`eslint.config.js`, `.stylelintrc`), Codacy runs in Configuration File mode (`useLocalConfigurationFile: true`), so Codacy pattern edits do not apply (`ConfigurationFile` conflict on Cloud). Reduce noise in the project's own config file.
+- **ESLint9 / Stylelint:** A repo config file (`eslint.config.js`, `.stylelintrc`) counts only when Configuration File mode is on: `useLocalConfigurationFile: true` locally, `settings.usesConfigurationFile` in `codacy tools -o json`. In that mode Codacy pattern edits do not apply (`ConfigurationFile` conflict on Cloud), so reduce noise in the project's own file. If ESLint fails with `InvocationError`, install the project's dependencies first.
 - **markdownlint:** Rules such as `MD033` (inline HTML), `MD034` (bare URLs), `MD024` (duplicate headings), `MD010`, `MD004`, and `MD036` fire heavily on changelogs and generated docs. Exclude those files per-tool rather than disabling the rules globally.
