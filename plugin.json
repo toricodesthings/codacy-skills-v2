@@ -1,0 +1,11 @@
+{
+  "name": "codacy-skills",
+  "displayName": "Codacy",
+  "version": "2.0.0",
+  "description": "Lean Codacy CLI router skill: cloud queries, local static analysis, PR review enrichment, config tuning, and coverage upload.",
+  "author": {
+    "name": "Codacy"
+  },
+  "homepage": "https://github.com/toricodesthings/codacy-skills-v2",
+  "repository": "https://github.com/toricodesthings/codacy-skills-v2"
+}

@@ -1,23 +1,23 @@
 {
-"name": "codacy",
+  "name": "codacy",
   "owner": {
-    "name": "Codacy"
+    "name": "toricodesthings"
   },
   "metadata": {
-    "description": "Official Codacy skills for Claude Code"
+    "description": "Lean Codacy skills for Claude Code and Antigravity"
   },
   "plugins": [
     {
       "name": "codacy-skills",
-      "description": "Codacy skills for Claude Code: query issues, enrich code reviews, and configure Codacy for your project.",
-      "version": "1.3.0",
+      "description": "Lean Codacy CLI router skill: cloud queries, local static analysis, PR review enrichment, config tuning, and coverage upload.",
+      "version": "2.0.0",
       "author": {
         "name": "Codacy"
       },
       "license": "MIT",
       "source": {
         "source": "url",
-        "url": "https://github.com/codacy/codacy-skills"
+        "url": "https://github.com/toricodesthings/codacy-skills-v2"
       }
     }
   ]
